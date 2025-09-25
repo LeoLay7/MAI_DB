@@ -1,0 +1,141 @@
+@startuml
+title ER-диаграмма базы данных AirBNB подобного сервиса
+
+entity "User" as user {
+    + id : int PK
+    + name : varchar(100)
+    + email : varchar(255)
+    + phone : varchar(20)
+    + password : varchar(255)
+}
+
+entity "UserRoles" as user_roles {
+    + user_id : int FK
+    + role_id : int FK
+}
+
+entity "Role" as role {
+    + id: int PK
+    + name : varchar(255)
+    + displayName: varchar(64)
+}
+
+entity "Company" as company {
+  + id : int PK
+  + name : varchar(200)
+  + inn : varchar(12)
+  + ogrn : varchar(13)
+  + address : text
+}
+
+entity "Property Agent" as agent {
+  + id : int PK
+  + license_number : varchar(50)
+  + agency_name : varchar(200)
+}
+
+entity "Property Owner" as property_owner {
+    + id : int PK
+    + owner_type : ENUM(user, company, agent, external)
+    + owner_id : int
+    + created_at: timestamp
+}
+
+entity "Property" as property {
+    + property_id : int PK
+    + owner_id : int FK
+    + property_type_id: int FK
+    + name : varchar(127)
+    + description : text
+}
+
+entity "Property type" as property_type {
+    + id : int PK
+    + name: varchar(64)
+}
+
+entity "Property type field" as property_type_field {
+    + id: int PK
+    + property_type_id: int FK
+    + name : varchar(127)
+    + displayName : varchar(127)
+}
+
+entity "Property field" as property_field {
+    + id: int PK
+    + field_id: int FK
+    + property_id: int FK
+    + value_text   : varchar(1000)
+    + value_int    : integer
+    + value_decimal: decimal(12,2)
+    + value_date   : date
+    + value_bool   : boolean
+}
+
+entity "Rent type" as rent_type {
+    + id : int PK
+    + name : varchar(127)
+    + time_unit : ENUM(hour, day, week, month, year)
+}
+
+entity "Property Rent Details" as property_rent_details {
+    + id: int PK
+    + property_id : int FK
+    + rent_type_id : int FK
+    + price_per_time_unit: int
+}
+
+
+entity "Tenant" as tenant {
+    + id: int PK
+    + tenant_type: ENUM(user, company)
+    + tenant_id: int
+}
+
+entity "Rent" as rent {
+    + id: int PK
+    + tenant_id: int FK
+    + property_id: int FK
+    + rent_type_id: int FK
+    + start: datetime
+    + end: datetime
+    + time_units: int
+    + price: int
+    + state: ENUM(requested, booked, paid, active, finished, canceled)
+}
+
+entity "Rent Payment" as rent_payment {
+    + id: int PK
+    + rent_id: int FK
+    + receipt_url: string
+    + payment_type: enum(card, sbp, ukassa, crypta)
+}
+
+
+property_owner "1" -- "*" property : "имеет"
+property_type "1" -- "*" property : "имеет"
+
+role "1"-- "*" user_roles : "имеет роль"
+user "1" -- "*" user_roles : "имеет роль"
+
+property_type_field "*" -- "1" property_type : "имеет поле"
+
+property_field "*" -- "1" property : "имеет поле"
+property_field "*" -- "1" property_type_field : "исходное поле"
+
+property "1" -- "*" property_rent_details : "детали аренды"
+
+property_rent_details "*" -- "1" rent_type : "типы аренды"
+
+property_owner "1" -- "1" user : "является"
+property_owner "1" -- "1" company : "является"
+property_owner "1" -- "1" agent : "является"
+
+tenant "1" -- "1" user: "является"
+tenant "1" -- "1" company: "является"
+
+rent "*" -- "1" tenant : "арендует"
+rent "*" -- "1" property : "объект"
+rent "*" -- "1" rent_type : "тип аренды"
+rent "1" -- "*" rent_payment : "оплата"
+@enduml
